@@ -1,4 +1,6 @@
-import { spawn } from 'child_process'
+import { spawn } from 'node:child_process'
+import { stat } from 'node:fs/promises'
+import { basename } from 'node:path'
 import {
   FuncModeEnumType,
   WithTryCatchFinallyWrapperOptionsType,
@@ -21,11 +23,7 @@ const optionsDefault = {
   funcParent: 'getAudioDuration',
 } satisfies Required<GetAudioDurationOptionsType>
 
-/**
- * @prompt Context: Javascript chanllendge
- *         Question: Suggest unit test data to test the function with the description below
- *         Format: Follow the format of the array of test-objects below
- */
+const firstLine = (s: string) => s.trim().split('\n')[0]
 
 /**
  * @description Function to run ffprobe and get audio duration
@@ -36,6 +34,11 @@ const getAudioDurationUnsafe: GetAudioDurationType = (
   options: GetAudioDurationOptionsType = optionsDefault,
 ) => {
   return new Promise((resolve, reject) => {
+    const fail = (message: string) => {
+      consolerError('getAudioDuration [40]', message) // always visible, even if a caller swallows the rejection
+      reject(new Error(message))
+    }
+
     const probe = spawn('ffprobe', [
       '-v',
       'error',
@@ -52,20 +55,29 @@ const getAudioDurationUnsafe: GetAudioDurationType = (
     probe.stdout.on('data', (d) => (output += d.toString()))
     probe.stderr.on('data', (d) => (errorOutput += d.toString()))
 
-    probe.on('close', () => {
+    // ENOENT here means the ffprobe binary itself is missing
+    probe.on('error', (e: NodeJS.ErrnoException) =>
+      fail(`ffprobe spawn failed (${e.code ?? e.message}): ${basename(pathFileAbs)}`),
+    )
+
+    probe.on('close', async (code, signal) => {
       const duration = parseFloat(output.trim())
 
-      if (!duration || isNaN(duration)) {
-        console.error('ffprobe failed for:', pathFileAbs)
-        console.error('stdout:', output)
-        console.error('stderr:', errorOutput)
-        reject(new Error('Invalid duration'))
-      } else {
-        resolve(duration)
+      if (Number.isFinite(duration) && duration > 0) {
+        return resolve(duration)
       }
-    })
 
-    probe.on('error', reject)
+      const size = await stat(pathFileAbs)
+        .then((s) => `${s.size}B`)
+        .catch(() => 'missing')
+
+      const reason =
+        firstLine(errorOutput) ||
+        (signal ? `killed by ${signal}` : '') ||
+        (output.trim() ? `unparsable output "${firstLine(output).slice(0, 40)}"` : 'empty output')
+
+      fail(`ffprobe failed: ${basename(pathFileAbs)} (${size}, exit=${code ?? signal}): ${reason}`)
+    })
   })
 }
 

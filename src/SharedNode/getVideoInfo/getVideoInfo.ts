@@ -1,9 +1,12 @@
+import { execFile } from 'node:child_process'
+import { stat } from 'node:fs/promises'
+import { basename } from 'node:path'
 import { promisify } from 'node:util'
-import { exec } from 'child_process'
-import { FuncModeEnumType, VideoInfoSchemaType, withTryCatchFinallyWrapper } from 'yourails_common'
-import { z } from 'zod'
 
-const execAsync = promisify(exec)
+import { FuncModeEnumType, VideoInfoSchemaType, withTryCatchFinallyWrapper } from 'yourails_common'
+import { consoler } from 'yourails_node'
+
+const execFileAsync = promisify(execFile)
 
 type FfprobeResultType = {
   format: Record<string, any>
@@ -15,27 +18,61 @@ const getVideoInfoFfprobe = async (
   { pathFileAbs }: { pathFileAbs: string },
   { countFrames = false }: { countFrames?: boolean } = {},
 ): Promise<FfprobeResultType> => {
-  const flags = [
-    '-v quiet',
-    '-print_format json',
+  const args = [
+    '-v',
+    'error', // was "quiet"; keeps stderr for real problems only
+    '-print_format',
+    'json',
     '-show_format',
     '-show_streams',
     '-show_chapters',
     '-show_error',
-    countFrames ? '-count_frames -count_packets' : '',
+    ...(countFrames ? ['-count_frames', '-count_packets'] : []),
+    pathFileAbs, // no shell, so no quoting issues
   ]
-    .filter(Boolean)
-    .join(' ')
 
-  const cmd = `ffprobe ${flags} "${pathFileAbs}"`
+  let stdout = ''
+  let stderr = ''
+  let exitCode: number | string | undefined
 
-  const { stdout, stderr } = await execAsync(cmd, { maxBuffer: 1024 * 1024 * 10 })
-
-  if (stderr) {
-    console.warn(`ffprobe stderr for ${pathFileAbs}:`, stderr)
+  try {
+    ;({ stdout, stderr } = await execFileAsync('ffprobe', args, {
+      maxBuffer: 1024 * 1024 * 10,
+    }))
+  } catch (e: any) {
+    // Non-zero exit: ffprobe's JSON error is in e.stdout, text in e.stderr
+    stdout = e.stdout ?? ''
+    stderr = e.stderr ?? ''
+    exitCode = e.code // number = exit code, 'ENOENT' = binary missing
   }
 
-  return JSON.parse(stdout) as FfprobeResultType
+  let parsed: (FfprobeResultType & { error?: { code: number; string: string } }) | undefined
+  try {
+    parsed = stdout.trim() ? JSON.parse(stdout) : undefined
+  } catch {
+    /* handled below */
+  }
+
+  if (exitCode !== undefined || parsed?.error || !parsed) {
+    const size = await stat(pathFileAbs)
+      .then((s) => `${s.size}B`)
+      .catch(() => 'missing')
+    const reason =
+      parsed?.error?.string ??
+      stderr.trim().split('\n')[0] ??
+      (exitCode === 'ENOENT' ? 'ffprobe binary not found' : 'empty output')
+    throw new Error(
+      `getVideoInfo [65] ffprobe failed: ${basename(pathFileAbs)} (${size}, exit=${exitCode ?? 0}): ${reason || 'empty output'}`,
+    )
+  }
+
+  if (stderr.trim()) {
+    console.error(
+      `getVideoInfo [70] ffprobe warning ${basename(pathFileAbs)}: ${stderr.trim().split('\n')[0]}`,
+    )
+  }
+
+  return parsed
 }
 
 /**

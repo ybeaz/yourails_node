@@ -67,11 +67,11 @@ export const getPathFileWithSuffixCases: GetPathFileWithSuffixCaseType[] = [
   {
     description: 'nested deep directory structure',
     params: {
-      pathFileAbs: '/Users/admin/Dev/yourails-nestjs-server-4/tmp/renders/slide-01.png',
+      pathFileAbs: '/Users/admin/Dev/yourails_nestjs_server/tmp/renders/slide-01.png',
       suffix: 'temp',
     },
     options: { separator: '.' },
-    expected: '/Users/admin/Dev/yourails-nestjs-server-4/tmp/renders/slide-01.temp.png',
+    expected: '/Users/admin/Dev/yourails_nestjs_server/tmp/renders/slide-01.temp.png',
   },
   {
     description: 'suffix containing its own dots',

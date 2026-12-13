@@ -33,7 +33,7 @@ export const isDirectorySync = withTryCatchFinallyWrapper(isDirectorySyncUnsafe,
 if (require.main === module) {
   ;(async () => {
     const path =
-      '/Users/admin/Dev/yourails-nestjs-server-4/cdkBotBuilding/2023-08-27-botFamily@contextual/__output__'
+      '/Users/admin/Dev/yourails_nestjs_server/cdkBotBuilding/2023-08-27-botFamily@contextual/__output__'
     const isDirectorySyncRes = await isDirectorySync(path)
     consoler('isDirectorySync [40]', { isDirectorySyncRes })
   })()
