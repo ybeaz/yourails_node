@@ -2,7 +2,8 @@
 
 import { describe, expect, it } from '@jest/globals'
 import { getDateWithTime, withAssignedDate } from 'yourails_common'
-import { consoler, consolerError } from 'yourails_node'
+import { consoler } from '../consoler'
+import { consolerError } from '../consolerError'
 import {
   GetAudioDurationTestType,
   getAudioDuration,

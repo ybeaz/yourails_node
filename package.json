@@ -28,14 +28,16 @@
   "scripts": {
     "cleanCache": "pnpm cache clean --force",
     "removeCreateDist": "rm -rf dist && mkdir dist",
-    "buildUnpkg": "tsx esbuild.config.ts",
+    "buildUnpkg": "tsx tools/esbuild.config.ts",
     "gzipUnpkg": ": gzip -k dist/lib.min.js",
-    "build": "pnpm removeCreateDist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && pnpm buildUnpkg && pnpm gzipUnpkg",
-    "pub": "pnpm build && pnpm publish --access public --silent --registry=https://registry.npmjs.org/",
+    "build": "mkdir -p dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && pnpm buildUnpkg && pnpm gzipUnpkg",
+    "archive:build": "pnpm removeCreateDist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && pnpm buildUnpkg && pnpm gzipUnpkg",
+    "pub": "pnpm removeCreateDist && pnpm build && pnpm publish --access public --silent --registry=https://registry.npmjs.org/",
     "pubV2": "pnpm build && npm publish --access public --registry=https://registry.npmjs.org/",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dependenciesAudit": "npx knip --dependencies",
-    "dependenciesFix": "npx knip --dependencies --fix --fix-type dependencies && pnpm install"
+    "dependenciesFix": "npx knip --dependencies --fix --fix-type dependencies && pnpm install",
+    "build:watch": "tsc-watch -p tsconfig.build.json --noClear --preserveWatchOutput --onSuccess \"tsc-alias -p tsconfig.build.json\""
   },
   "repository": {
     "type": "git",
@@ -101,6 +103,7 @@
     "stylus": "^0.59.0",
     "ts-jest": "28.0.2",
     "tsc-alias": "^1.9.10",
+    "tsc-watch": "^7.2.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "uglify-js": "^3.19.3"

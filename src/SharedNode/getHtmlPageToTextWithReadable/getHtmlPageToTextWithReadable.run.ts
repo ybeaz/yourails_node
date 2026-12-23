@@ -1,12 +1,12 @@
 import { join } from 'node:path'
 import { FileTypeEnum, getDateString } from 'yourails_common'
-import { getRunWithSpinner } from 'yourails_node'
 import { consoler } from '../../sharedNode/consoler'
 import {
   GetHtmlFromHtmlPageOptionsType,
   GetHtmlFromHtmlPageParamsType,
   getHtmlFromHtmlPage,
 } from '../getHtmlFromHtmlPage/getHtmlFromHtmlPage'
+import { getRunWithSpinner } from '../getRunWithSpinner/getRunWithSpinner'
 import {
   GetWrittenFile3OptionsType,
   GetWrittenFile3ParamsType,

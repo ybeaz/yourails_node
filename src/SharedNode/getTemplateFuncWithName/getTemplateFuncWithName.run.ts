@@ -1,7 +1,7 @@
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
-import { getRunWithSpinner } from 'yourails_node'
 import { consoler } from '../../sharedNode/consoler'
+import { getRunWithSpinner } from '../getRunWithSpinner/getRunWithSpinner'
 import {
   type GetTemplateFuncWithNameParamsType,
   getTemplateFuncWithName,

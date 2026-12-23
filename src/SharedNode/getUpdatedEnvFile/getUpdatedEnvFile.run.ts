@@ -1,5 +1,5 @@
-import { getRunWithSpinner } from 'yourails_node'
 import { consoler } from '../../sharedNode/consoler'
+import { getRunWithSpinner } from '../getRunWithSpinner/getRunWithSpinner'
 import {
   type GetUpdatedEnvFileCaseType,
   type GetUpdatedEnvFileOptionsType,

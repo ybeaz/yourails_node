@@ -4,7 +4,6 @@ import { basename } from 'node:path'
 import { promisify } from 'node:util'
 
 import { FuncModeEnumType, VideoInfoSchemaType, withTryCatchFinallyWrapper } from 'yourails_common'
-import { consoler } from 'yourails_node'
 
 const execFileAsync = promisify(execFile)
 

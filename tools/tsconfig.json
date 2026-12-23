@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.nobuild.json",
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "declaration": true
+  }
+}

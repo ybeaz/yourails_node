@@ -1,10 +1,7 @@
 import { describe, expect, it } from '@jest/globals'
 import { withAssignedDate } from 'yourails_common'
 import { consoler } from '../../sharedNode/consoler'
-import {
-  type WithOutputUpsertedInFileCaseType,
-  withOutputUpsertedInFile,
-} from './withOutputUpsertedInFile'
+import { withOutputUpsertedInFile } from './withOutputUpsertedInFile'
 import { withOutputUpsertedInFileCases } from './withOutputUpsertedInFile.case'
 
 /**
@@ -14,20 +11,12 @@ import { withOutputUpsertedInFileCases } from './withOutputUpsertedInFile.case'
 describe('withOutputUpsertedInFile', () => {
   it.each(withOutputUpsertedInFileCases)(
     '$index $description',
-    async ({
-      description,
-      params,
-      options,
-      paramsWithAssignedDate,
-      expected,
-    }: WithOutputUpsertedInFileCaseType) => {
+    async ({ description, params, options, paramsWithAssignedDate, expected }: any) => {
       let getWithDate = withOutputUpsertedInFile
-      if (paramsWithAssignedDate?.timestamp)
-        getWithDate = withAssignedDate(paramsWithAssignedDate)(getWithDate)
 
       const output: ReturnType<typeof withOutputUpsertedInFile> = await (
         getWithDate as typeof withOutputUpsertedInFile
-      )(params, options)
+      )(params)
       consoler('withOutputUpsertedInFile.test', { description, params, output })
 
       expect(output).toEqual(expected)

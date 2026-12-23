@@ -6,7 +6,8 @@ import {
   WithTryCatchFinallyWrapperOptionsType,
   withTryCatchFinallyWrapper,
 } from 'yourails_common'
-import { consoler, consolerError } from 'yourails_node'
+import { consoler } from '../consoler'
+import { consolerError } from '../consolerError'
 
 type GetAudioDurationParamsType = { pathFileAbs: string }
 
