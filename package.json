@@ -37,7 +37,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dependenciesAudit": "npx knip --dependencies",
     "dependenciesFix": "npx knip --dependencies --fix --fix-type dependencies && pnpm install",
-    "build:watch": "tsc-watch -p tsconfig.build.json --noClear --preserveWatchOutput --onSuccess \"tsc-alias -p tsconfig.build.json\""
+    "build:watch": "tsc-watch -p tsconfig.build.json --preserveWatchOutput --onSuccess \"tsc-alias -p tsconfig.build.json\""
   },
   "repository": {
     "type": "git",
